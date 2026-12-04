@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peanut Butter Sandwich 101</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, friendly, structured self-paced course — one idea per block, everything written out.
+   IDEA: a cookbook-meets-LMS lesson player: sidebar of lessons, a column of stacked blocks, continue buttons.
+   PICTURE: layered sandwich illustration on the cover; the arcade cabinet is the game lesson's picture.
+   COLOUR and TYPE: toast brown sidebar, peanut-butter amber, jelly red accent, clean white page; Figtree.
+   LAYOUT: 290px sidebar + 760px reading column; below 900px sidebar collapses to a top bar. */
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f3,#16110c);--panel:light-dark(#fff,#211a13);--ink:light-dark(#2a1d12,#f3e9dc);--mute:light-dark(#6d5c4b,#bba893);--line:light-dark(#eadfce,#3a2e22);--pb:#c8862f;--pbd:light-dark(#9a5f17,#e3a85a);--jam:#b3263f;--ok:light-dark(#2f7a3d,#7fd18e);--side:#2b1d12;--soft:light-dark(#f6ecdd,#2b2118)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0 0 .5em}h1{font-size:clamp(32px,5vw,48px);font-weight:800}h2{font-size:26px}h3{font-size:19px}
+button,input,select,textarea{font:inherit;font-size:16px}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pb);outline-offset:2px}
+.btn{min-height:44px;padding:10px 20px;border-radius:6px;border:2px solid var(--pbd);background:var(--pbd);color:#fff;font-weight:700}.btn.ghost{background:transparent;color:var(--pbd)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{display:grid;grid-template-columns:290px minmax(0,1fr);min-height:100vh}
+.side{background:var(--side);color:#f3e6d3;position:sticky;top:0;height:100vh;overflow-y:auto;padding:24px 0}
+.side .brand{padding:0 22px 18px;border-bottom:1px solid #4a3523}.side .brand b{display:block;font-size:20px;line-height:1.2}
+.prog{height:8px;background:#4a3523;border-radius:4px;margin-top:12px;overflow:hidden}.prog i{display:block;height:100%;background:var(--pb);width:0;transition:width .4s}
+.side small{color:#c9b298;font-size:13px}
+.side nav a{display:flex;gap:12px;align-items:center;padding:12px 22px;color:#f3e6d3;text-decoration:none;border-left:4px solid transparent;font-size:15px}
+.side nav a:hover{background:#3a2819}.side nav a.on{background:#3a2819;border-left-color:var(--pb);font-weight:700}
+.side nav a .ck{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #8a6d50;display:grid;place-items:center;font-size:12px}
+.side nav a.done .ck{background:var(--pb);border-color:var(--pb);color:#2b1d12}
+.menu{display:none}
+@media(max-width:900px){.app{grid-template-columns:1fr}.side{position:sticky;height:auto;z-index:5;padding:10px 0}.side .brand{border:0;padding:0 16px;display:flex;align-items:center;gap:12px}.side .brand>div{flex:1}.menu{display:block;background:transparent;border:2px solid #8a6d50;color:#f3e6d3;border-radius:6px;min-height:44px;padding:0 14px}.side nav{display:none;max-height:70vh;overflow-y:auto}.side.open nav{display:block}}
+main{padding:0 max(4vw,16px) 80px}
+.lesson{display:none;max-width:760px;margin:0 auto}.lesson.on{display:block}
+.lhead{padding:48px 0 24px;border-bottom:1px solid var(--line);margin-bottom:28px}.lhead .num{color:var(--pbd);font-weight:700;font-size:14px}
+.blk{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:clamp(18px,3vw,30px);margin:22px 0}
+.note{background:var(--soft);border-left:5px solid var(--pb);padding:14px 18px;border-radius:6px;margin:16px 0}
+.warn{border-left-color:var(--jam)}
+.cont{display:flex;justify-content:center;padding:30px 0;border-top:1px solid var(--line);margin-top:30px}
+.sample{font-size:13px;color:var(--mute)}
+</style>
+<div class="app">
+<aside class="side" id="side">
+  <div class="brand"><div><b>Peanut Butter Sandwich 101</b><small id="ptxt">0% complete</small><div class="prog"><i id="pbar"></i></div></div><button class="menu" id="menu" aria-expanded="false">Lessons</button></div>
+  <nav id="nav"></nav>
+</aside>
+<main id="main">
+<div class="ban" id="ban" role="status"></div>
+
+<style>
+.cover{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center;padding:48px 0 12px}
+.cover svg{width:100%;height:auto}
+.objs{display:grid;gap:10px;padding:0;list-style:none;counter-reset:o}.objs li{counter-increment:o;display:grid;grid-template-columns:34px 1fr;gap:10px}.objs li::before{content:counter(o);width:30px;height:30px;border-radius:50%;background:var(--pb);color:#fff;font-weight:800;display:grid;place-items:center}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--mute)}td.n{text-align:right;white-space:nowrap}
+@media(max-width:600px){.cover{grid-template-columns:1fr}}
+</style>
+<section class="lesson" id="welcome" data-title="Welcome and objectives">
+  <div class="cover">
+    <div><div class="lhead" style="border:0;padding:0;margin:0"><div class="num">Course overview</div><h1>Peanut Butter Sandwich 101</h1></div>
+    <p>A self-paced course on making a peanut butter sandwich safely and in the right order, then writing instructions precise enough for someone else to follow.</p>
+    <p class="sample">Work at your own pace. Your progress and scores save in this browser only.</p></div>
+    <svg viewBox="0 0 400 300" role="img" aria-label="A peanut butter sandwich on a plate">
+      <ellipse cx="200" cy="250" rx="180" ry="38" fill="#e9e2d6"/><ellipse cx="200" cy="244" rx="150" ry="26" fill="#f7f2ea"/>
+      <path d="M70 215 q0 -18 18 -18 h224 q18 0 18 18 v16 q0 10 -10 10 h-240 q-10 0 -10 -10z" fill="#d9a35a"/>
+      <path d="M78 206 h244 v12 h-244z" fill="#f3d9a8"/>
+      <path d="M66 190 q20 14 40 4 q20 12 40 2 q22 12 44 2 q22 12 44 2 q22 12 44 2 q20 10 36 -4 l4 14 h-252z" fill="#b8762a"/>
+      <path d="M62 176 q0 -70 70 -70 q30 -34 68 -34 q38 0 68 34 q70 0 70 70 v8 q0 10 -10 10 h-256 q-10 0 -10 -10z" fill="#c98a3f"/>
+      <path d="M76 176 q0 -58 60 -58 q26 -30 64 -30 q38 0 64 30 q60 0 60 58z" fill="#f2d39c"/>
+      <g fill="#e6bd78"><circle cx="150" cy="140" r="3"/><circle cx="230" cy="128" r="2.5"/><circle cx="260" cy="156" r="3"/><circle cx="180" cy="160" r="2"/><circle cx="120" cy="164" r="2.5"/></g>
+      <path d="M310 70 l14 -40 l10 4 l-14 40z" fill="#9aa3ab"/><rect x="314" y="72" width="12" height="40" rx="5" transform="rotate(20 320 92)" fill="#3d2a1a"/>
+    </svg>
+  </div>
+  <div class="blk"><h2>By the end you will be able to</h2>
+    <ol class="objs"><li>Name the ingredients and tools, and explain why each one is chosen.</li><li>Apply three food-safety habits before and while you work.</li><li>Put the eight steps of the process in the correct order.</li><li>Record and reflect on your own attempt in a lab work paper.</li><li>Critique and write precise, sequenced instructions.</li></ol>
+  </div>
+  <div class="blk"><h2>How you are graded</h2>
+    <div class="scroll"><table><thead><tr><th>Activity</th><th>What it checks</th><th>Graded by</th><th class="n">Weight</th></tr></thead><tbody>
+    <tr><td>Knowledge check</td><td>Facts, safety, sequence</td><td>Automatic</td><td class="n">15%</td></tr>
+    <tr><td>Lab work paper</td><td>Your recorded attempt and reflection</td><td>Automatic (completion)</td><td class="n">10%</td></tr>
+    <tr><td>Critique a sample</td><td>Spotting weak instructions</td><td>Automatic</td><td class="n">10%</td></tr>
+    <tr><td>Instruction essay</td><td>Sequence, precision, safety, clarity</td><td>Automatic rubric</td><td class="n">20%</td></tr>
+    <tr><td>Crust Defense game</td><td>Sequence under time pressure</td><td>Automatic (waves cleared)</td><td class="n">10%</td></tr>
+    <tr><td>Comprehensive final exam</td><td>Part A: scenarios, no AI. Part B: critical thinking, AI allowed</td><td>Automatic estimate, 2 attempts; Part B open to instructor review</td><td class="n">35%</td></tr>
+    <tr><td>Live class sessions</td><td>2 per week, verified by instructor code</td><td>Required to pass</td><td class="n">—</td></tr>
+    </tbody></table></div>
+    <p class="note warn"><b>To pass you need both:</b> a course total of at least <span class="cfgPass">70</span>%, and 2 verified live sessions in every week of the course.</p>
+  </div>
+  <div class="cont"><button class="btn next">Continue</button></div>
+</section>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.card{perspective:800px;height:190px;border:0;padding:0;background:none;text-align:left}
+.card .in{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.card.flip .in{transform:rotateY(180deg)}
+.card .f,.card .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:10px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid var(--line)}
+.card .f{background:var(--soft);color:var(--ink)}.card .f b{font-size:20px}.card .f small{color:var(--mute);font-size:13px}
+.card .b{background:var(--pbd);color:#fff;transform:rotateY(180deg);font-size:15px;justify-content:center}
+</style>
+<style>
+.ban{max-width:760px;margin:16px auto 0;padding:12px 16px;border-radius:8px;font-size:15px;display:none}.ban.show{display:block}
+.ban.red{background:light-dark(#fbe7ea,#3a1a20);color:light-dark(#8f1d31,#ff9aab);border:1.5px solid var(--jam)}.ban.amber{background:var(--soft);border:1.5px solid var(--pb)}
+.ban a{color:inherit;font-weight:700}
+.att .codein{display:flex;gap:10px;flex-wrap:wrap}.att .codein input{flex:1 1 200px;min-height:44px;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);text-transform:uppercase;letter-spacing:2px;font-weight:700}
+.pill{display:inline-block;padding:2px 10px;border-radius:20px;font-size:13px;font-weight:700;white-space:nowrap}.pill.y{background:light-dark(#e6f3e8,#1d3322);color:var(--ok)}.pill.n{background:light-dark(#fbe7ea,#3a1a20);color:light-dark(#8f1d31,#ff9aab)}.pill.p{background:var(--soft);color:var(--mute)}
+</style>
+<section class="lesson att" id="live" data-title="Live sessions (required)">
+  <div class="lhead"><div class="num">Required every week</div><h1>Live class sessions</h1><p>Attend two live class sessions every week. At each session your instructor gives you a code. Enter it here to verify your attendance.</p></div>
+  <div class="blk"><h3>Enter a session code</h3>
+    <div class="codein"><input id="code" placeholder="XXXX-XXXX" maxlength="12" autocomplete="off" aria-label="Session code"><button class="btn" id="codeBtn">Verify code</button></div>
+    <p id="codeMsg" aria-live="polite"></p>
+    <p class="sample">Each code belongs to one week and one session. A code entered late still counts for the week it was given. Codes cannot be reused.</p>
+  </div>
+  <div class="blk"><h3>Your attendance</h3><p id="attInfo" class="sample"></p><div class="scroll"><table class="stack"><thead><tr><th>Week</th><th>Dates</th><th>Session 1</th><th>Session 2</th><th>Status</th></tr></thead><tbody id="attTb"></tbody></table></div></div>
+  <div class="cont"><button class="btn next">Start lesson 1</button></div>
+</section>
+
+<section class="lesson" id="lesson-1" data-title="Ingredients and tools">
+  <div class="lhead"><div class="num">Lesson 1</div><h1>Ingredients and tools</h1><p>You need three ingredients-or-items and two tools. Select each card to see why it is on the list.</p></div>
+  <div class="blk"><div class="cards" id="cards"></div></div>
+  <div class="note"><b>Choice point.</b> Creamy peanut butter spreads more easily on soft bread; crunchy adds texture but can tear thin slices. Either is correct for this course.</div>
+  <div class="cont"><button class="btn next">Continue</button></div>
+</section>
+
+<style>
+.acc details{border-bottom:1px solid var(--line)}.acc summary{min-height:52px;display:flex;align-items:center;justify-content:space-between;font-weight:700;cursor:pointer;list-style:none;padding:8px 0}.acc summary::after{content:"+";font-size:24px;color:var(--pbd)}.acc details[open] summary::after{content:"−"}.acc details p{margin:0 0 16px}
+</style>
+<section class="lesson" id="lesson-2" data-title="Food safety first">
+  <div class="lhead"><div class="num">Lesson 2</div><h1>Food safety first</h1><p>Three habits come before any spreading. Open each one.</p></div>
+  <div class="blk acc">
+    <details><summary>1. Wash your hands</summary><p>Wet your hands, lather with soap, and scrub for at least 20 seconds (the U.S. CDC's guidance), then rinse and dry with a clean towel. Do this before you touch the bread.</p></details>
+    <details><summary>2. Start with a clean surface and clean tools</summary><p>Wipe the counter, use a clean plate, and use a clean knife. A knife that has been in your mouth should not go back into the jar, because it carries saliva into food other people will eat.</p></details>
+    <details><summary>3. Check for allergies</summary><p>Peanut allergy can cause severe, life-threatening reactions. If you are making a sandwich for someone else, ask first. Keep peanut butter knives and surfaces separate from food for anyone with a peanut allergy.</p></details>
+  </div>
+  <div class="note warn"><b>Important.</b> This course is not medical guidance. Anyone with a known food allergy should follow their doctor's plan.</div>
+  <div class="cont"><button class="btn next">Continue</button></div>
+</section>
+
+<style>
+.proc{display:grid;gap:0}.pstep{display:grid;grid-template-columns:52px 1fr;gap:16px;padding:16px 0;border-bottom:1px dashed var(--line)}.pstep:last-child{border:0}
+.pstep .n{width:44px;height:44px;border-radius:50%;background:var(--soft);border:2px solid var(--pb);display:grid;place-items:center;font-weight:800;color:var(--pbd)}
+.pstep p{margin:4px 0 0;color:var(--mute)}
+</style>
+<section class="lesson" id="lesson-3" data-title="The eight-step process">
+  <div class="lhead"><div class="num">Lesson 3</div><h1>The eight-step process</h1><p>Each step depends on the one before it. The game and the quiz both test this order, so read the reason under each step.</p></div>
+  <div class="blk"><div class="proc" id="proc"></div></div>
+  <div class="cont"><button class="btn next">Continue to the knowledge check</button></div>
+</section>
+
+<style>
+.q{padding:20px 0;border-bottom:1px solid var(--line)}.q:last-of-type{border:0}.q h3{font-size:17px}
+.opt{display:flex;gap:12px;align-items:center;min-height:48px;padding:8px 14px;border:1.5px solid var(--line);border-radius:8px;margin:8px 0;cursor:pointer}
+.opt:has(input:checked){border-color:var(--pb);background:var(--soft)}.opt input{width:20px;height:20px;accent-color:var(--pbd)}
+.q input[type=text],.q input[type=number],.ws input,.ws select,textarea{width:100%;min-height:44px;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+.ord li{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;margin:8px 0;background:var(--panel)}.ord li span{flex:1}.ord ol{padding:0;list-style:none}
+.ord button{width:44px;height:44px;border:1.5px solid var(--line);border-radius:6px;background:var(--soft);color:var(--ink)}
+.fb{margin-top:10px;font-size:15px;padding:10px 14px;border-radius:6px;display:none}.fb.show{display:block}.fb.ok{background:light-dark(#e6f3e8,#1d3322);color:var(--ok)}.fb.no{background:light-dark(#fbe7ea,#3a1a20);color:light-dark(#8f1d31,#ff9aab)}
+.score{font-size:40px;font-weight:800;color:var(--pbd);line-height:1}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+</style>
+<section class="lesson" id="lesson-4" data-title="Knowledge check">
+  <div class="lhead"><div class="num">Lesson 4</div><h1>Knowledge check</h1><p>Seven questions, graded automatically. You can retake it; your best score counts.</p></div>
+  <div class="blk"><form id="quiz"></form>
+    <div class="row" style="margin-top:20px"><button class="btn" id="qsub">Submit answers</button><button class="btn ghost" id="qreset" type="button">Retake</button><div id="qres"></div></div>
+  </div>
+  <div class="cont"><button class="btn next">Continue</button></div>
+</section>
+
+<style>
+.ws .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.ws label{display:block;font-weight:600;font-size:15px}.ws label span{display:block;margin-bottom:4px}
+.ws .full{grid-column:1/-1}.wc{font-size:13px;color:var(--mute)}
+@media(max-width:600px){.ws .grid{grid-template-columns:1fr}}
+</style>
+<section class="lesson" id="lesson-5" data-title="Lab work paper">
+  <div class="lhead"><div class="num">Lesson 5</div><h1>Lab work paper</h1><p>Make one sandwich at home, then record what happened. This is graded for completeness and a reflection of at least 40 words. Your draft saves as you type.</p></div>
+  <div class="blk ws"><form id="ws"><div class="grid">
+    <label><span>Date made</span><input type="date" name="date" required></label>
+    <label><span>Bread used</span><input name="bread" placeholder="For example, whole wheat sandwich bread" required></label>
+    <label><span>Peanut butter type</span><select name="pbtype" required><option value="">Choose one</option><option>Creamy</option><option>Crunchy</option><option>Natural (stir)</option><option>Other / alternative spread</option></select></label>
+    <label><span>Amount used (tablespoons)</span><input type="number" name="amt" min="0" step="0.5" required></label>
+    <label><span>Time taken (minutes)</span><input type="number" name="mins" min="0" step="1" required></label>
+    <label><span>Safety steps completed</span><select name="safety" required><option value="">Choose one</option><option>All three (hands, surface, allergies)</option><option>Two of three</option><option>One or none</option></select></label>
+    <label class="full"><span>Steps you followed, in order (one per line)</span><textarea name="steps" rows="5" required></textarea></label>
+    <label class="full"><span>What went differently than planned?</span><textarea name="issue" rows="3" required></textarea></label>
+    <label class="full"><span>Reflection: what would you change next time, and why? (40 words minimum)</span><textarea name="refl" rows="5" required></textarea><span class="wc" id="wsWc">0 words</span></label>
+  </div>
+  <div class="row" style="margin-top:18px"><button class="btn" id="wsSub">Submit work paper</button><button class="btn ghost" type="button" id="wsCopy">Copy as text</button><span id="wsRes"></span></div>
+  </form></div>
+  <div class="cont"><button class="btn next">Continue</button></div>
+</section>
+
+<style>
+.memo{font-family:Georgia,serif;background:var(--soft);padding:18px 22px;border-radius:8px;white-space:pre-line;border:1px dashed var(--pb)}
+</style>
+<section class="lesson" id="lesson-6" data-title="Critique a sample">
+  <div class="lhead"><div class="num">Lesson 6</div><h1>Critique a sample</h1><p>A student turned in the instructions below. Mark every real problem. Some options are not problems, so do not select everything.</p></div>
+  <div class="blk"><h3>Sample submission</h3><div class="memo">Put the peanut butter on the bread. Then put the bread on it. Make sure it is good. Lick the knife and get more if you need it. Eat.</div><p class="sample">Written for this course as a teaching example.</p></div>
+  <div class="blk"><form id="crit"></form>
+    <label style="display:block;margin-top:14px;font-weight:600">Rewrite one sentence from the sample so it is precise:<textarea id="critFix" rows="3" style="margin-top:6px"></textarea></label>
+    <div class="row" style="margin-top:16px"><button class="btn" id="critSub" type="button">Check my critique</button><span id="critRes"></span></div>
+  </div>
+  <div class="cont"><button class="btn next">Continue</button></div>
+</section>
+
+<style>
+.rub{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}.rub div{background:var(--soft);border-radius:8px;padding:12px}.rub b{display:block;font-size:14px}.rub .v{font-size:28px;font-weight:800;color:var(--pbd)}
+.ai{border-top:1px solid var(--line);margin-top:18px;padding-top:18px}.ai ul{padding-left:20px}
+@media(max-width:600px){.rub{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="lesson" id="lesson-7" data-title="Instruction essay">
+  <div class="lhead"><div class="num">Lesson 7</div><h1>Instruction essay</h1><p>Write instructions so precise that someone who has never seen a sandwich could follow them. Aim for 150 to 400 words.</p></div>
+  <div class="blk"><h3>Rubric (4 points each)</h3>
+    <div class="scroll"><table><thead><tr><th>Criterion</th><th>4 means</th></tr></thead><tbody>
+    <tr><td>Sequence</td><td>Every step is in a workable order, with clear transitions or numbering.</td></tr>
+    <tr><td>Precision</td><td>Names every item and gives amounts, positions, and directions.</td></tr>
+    <tr><td>Safety</td><td>Includes handwashing, clean tools, and an allergy check.</td></tr>
+    <tr><td>Clarity</td><td>Within length; short, direct sentences a beginner can act on.</td></tr>
+    </tbody></table></div>
+  </div>
+  <div class="blk"><textarea id="essay" rows="12" placeholder="Step 1: ..."></textarea><div class="wc" id="esWc">0 words</div>
+    <div class="row" style="margin-top:14px"><button class="btn" id="esSub">Score with rubric</button><button class="btn ghost" id="esAI" hidden>Get Claude's critique</button></div>
+    <div id="esOut"></div><div id="aiOut" class="ai" hidden></div>
+  </div>
+  <div class="cont"><button class="btn next">Continue to the game</button></div>
+</section>
+
+<style>
+.cab{background:linear-gradient(#3a2819,#1f150c);border-radius:18px;padding:16px;box-shadow:0 16px 30px rgba(0,0,0,.3)}
+.cab .marq{font-family:"Press Start 2P",monospace;color:#f4c46b;text-align:center;font-size:clamp(13px,3vw,18px);padding:6px 0 14px;letter-spacing:1px}
+.cab canvas{display:block;width:100%;height:auto;border-radius:8px;background:#0e1a2b;touch-action:none}
+.pad{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}.pad button{min-width:64px;min-height:52px;border-radius:10px;border:0;background:#c8862f;color:#2b1d12;font-weight:800;font-size:18px}
+.pad .tg{background:#5a4430;color:#f3e6d3;font-size:14px}
+</style>
+<section class="lesson" id="lesson-8" data-title="Crust Defense game">
+  <div class="lhead"><div class="num">Lesson 8</div><h1>Crust Defense</h1><p>Ants carrying the eight steps are marching on your sandwich. Hit them in the correct order: step 1 first, step 8 last. Hitting a step out of order costs a life. Clear three waves to earn full credit.</p></div>
+  <div class="cab"><div class="marq">CRUST DEFENSE</div><canvas id="cv" width="720" height="480" aria-label="Crust Defense game"></canvas>
+    <div class="pad"><button id="bL" aria-label="Move left">◀</button><button id="bF" aria-label="Fire">FIRE</button><button id="bR" aria-label="Move right">▶</button><button class="tg" id="bS">Start</button><button class="tg" id="bH">Hint (−50)</button><button class="tg" id="bA" aria-pressed="false">Autopilot: off</button></div>
+  </div>
+  <div class="note">Keyboard: arrow keys or A and D to move, Space to fire, H for a hint, P to pause. Autopilot plays a demonstration round; autopilot rounds do not count toward your grade.</div>
+  <div class="cont"><button class="btn next">Continue to the final exam</button></div>
+</section>
+
+<section class="lesson" id="final" data-title="Comprehensive final exam">
+  <div class="lhead"><div class="num">Final exam</div><h1>Comprehensive final exam</h1><p>Two parts covering every lesson, each worth half the exam. You get two attempts, and your best score counts. Your Part B answers save as you type.</p></div>
+  <div class="blk" id="exLock"></div>
+  <div id="exBox" hidden>
+  <div class="blk"><h2>Part A — Scenarios (no AI)</h2><p class="note">Answer these 14 questions on your own, without AI tools. They check that you can apply the course yourself.</p><form id="exam"></form></div>
+  <style>
+  .ct h3{font-size:19px}.ct .task{padding:22px 0;border-bottom:1px solid var(--line)}.ct .task:last-child{border:0}
+  .aud{display:grid;gap:10px}.aud .ln{border:1.5px solid var(--line);border-radius:8px;padding:12px}.aud .ln p{margin:0 0 8px;font-family:Georgia,serif}
+  .aud .rb{display:flex;gap:10px;flex-wrap:wrap}.aud .rb label{display:flex;gap:8px;align-items:center;min-height:44px;padding:0 12px;border:1.5px solid var(--line);border-radius:8px}
+  .aud input[type=text]{margin-top:8px}
+  .ev{background:var(--soft);border-radius:8px;padding:12px 16px;font-size:15px}
+  .crit{display:grid;gap:4px;margin-top:10px;font-size:15px}.crit div::before{content:"✗ ";color:var(--jam);font-weight:800}.crit div.y::before{content:"✓ ";color:var(--ok)}
+  </style>
+  <div class="blk ct"><h2>Part B — Critical thinking (AI allowed)</h2>
+    <div class="note"><b>You may use AI as a thinking partner here.</b> An AI can draft text, but it does not have your lab results, cannot make your judgments for you, and cannot record what you checked. Each task is scored on <b>evidence</b> (specifics from your own work or the course), <b>reasoning</b> (why, not just what), and <b>judgment</b> (trade-offs, limits, the other side). Polish earns nothing.</div>
+    <div id="partB"></div>
+  </div>
+  <div class="blk"><div class="row"><button class="btn" id="exSub">Submit final exam</button><button class="btn ghost" type="button" id="exCopy">Copy Part B for instructor review</button></div><div id="exRes" style="margin-top:14px"></div></div>
+  </div>
+  <div class="cont"><button class="btn next">See my gradebook</button></div>
+</section>
+
+<section class="lesson" id="gradebook" data-title="Gradebook">
+  <div class="lhead"><div class="num">Wrap-up</div><h1>Your gradebook</h1><p>Scores update as you finish each activity. They are stored only in this browser and are not sent to an LMS.</p></div>
+  <div class="blk"><div class="scroll"><table><thead><tr><th>Activity</th><th class="n">Score</th><th class="n">Weight</th><th class="n">Points</th></tr></thead><tbody id="gb"></tbody></table></div>
+    <div class="note" id="gStatus"></div>
+    <div class="row" style="margin-top:20px;justify-content:space-between"><div><div class="sample">Course total</div><div class="score" id="gtot">0%</div></div><div class="row"><button class="btn ghost" id="gbCopy">Copy summary</button><button class="btn ghost" id="gbReset">Reset course</button></div></div>
+    <p id="gbMsg" class="sample"></p>
+  </div>
+</section>
+</main>
+</div>
+
+<script>
+{
+/* ===== INSTRUCTOR SETTINGS — edit these three lines =====
+   start: the Monday of week 1 (YYYY-MM-DD). weeks: course length (2). Codes exist for weeks 1 and 2 only.
+   passTotal: minimum course total (%) to pass. Live-session codes are on the instructor code sheet. */
+const CONFIG={start:'2026-12-07',weeks:2,passTotal:70};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='pbs101-v1';
+let S={done:{},quiz:null,ws:{},wsScore:null,crit:null,essay:'',essayScore:null,game:{waves:0,best:0}};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- navigation ---------- */
+const lessons=$$('.lesson');
+$('#nav').innerHTML=lessons.map(l=>`<a href="#${l.id}" data-id="${l.id}"><span class="ck">✓</span><span>${esc(l.dataset.title)}</span></a>`).join('');
+function show(){
+  const id=location.hash.slice(1)||'welcome';const t=lessons.find(l=>l.id===id)||lessons[0];
+  lessons.forEach(l=>l.classList.toggle('on',l===t));$$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.id===t.id));
+  $('#side').classList.remove('open');window.scrollTo(0,0);renderAtt();if(t.id==='gradebook')renderGB();if(t.id==='final')examGate();
+  game.visible=t.id==='lesson-8';if(!game.visible)game.paused=true;
+}
+function mark(id){S.done[id]=true;save();prog()}
+function prog(){const n=lessons.filter(l=>S.done[l.id]).length,p=Math.round(n/lessons.length*100);$('#pbar').style.width=p+'%';$('#ptxt').textContent=p+'% complete';$$('#nav a').forEach(a=>a.classList.toggle('done',!!S.done[a.dataset.id]))}
+$$('.next').forEach(b=>b.addEventListener('click',()=>{const l=b.closest('.lesson'),i=lessons.indexOf(l);mark(l.id);location.hash=lessons[i+1].id}));
+$('#menu').addEventListener('click',()=>{const o=$('#side').classList.toggle('open');$('#menu').setAttribute('aria-expanded',o)});
+addEventListener('hashchange',show);
+
+/* ---------- lesson 1 cards ---------- */
+const CARDS=[['Bread','2 slices','Sandwich bread holds the filling. Two slices: one base, one top.'],['Peanut butter','About 1–2 tablespoons','The filling. Enough to cover one slice edge to edge in a thin, even layer.'],['Plate','1 clean plate','A clean work surface that keeps the bread off the counter.'],['Butter knife','1 clean knife','A rounded blade spreads without tearing bread and is safer than a sharp knife.'],['Paper towel','Optional','For wiping the knife and jar rim so the jar stays clean.']];
+$('#cards').innerHTML=CARDS.map(c=>`<button class="card" type="button" aria-label="${esc(c[0])}: select to flip"><div class="in"><div class="f"><b>${c[0]}</b><small>${c[1]}</small><small>Select to flip</small></div><div class="b">${c[2]}</div></div></button>`).join('');
+$$('.card').forEach(c=>c.addEventListener('click',()=>c.classList.toggle('flip')));
+
+/* ---------- lesson 3 process ---------- */
+const STEPS=[['Wash your hands','Clean hands keep germs off food you will eat.','Wash hands'],['Gather supplies','Having everything within reach means you never set a sticky knife down.','Gather items'],['Lay out two slices','Side by side on the plate so both are ready to receive the filling.','Lay out bread'],['Open the jar','Twist the lid counterclockwise and set it top-side down.','Open jar'],['Scoop peanut butter','About one tablespoon on the knife tip — more can be added later.','Scoop PB'],['Spread it evenly','Work from the center out to all four edges of one slice.','Spread evenly'],['Add the top slice','Place it on top with edges aligned; press gently.','Top slice'],['Cut and clean up','Cut if you like, close the jar, and wash the knife.','Clean up']];
+$('#proc').innerHTML=STEPS.map((s,i)=>`<div class="pstep"><div class="n">${i+1}</div><div><h3 style="margin:0">${s[0]}</h3><p>${s[1]}</p></div></div>`).join('');
+
+/* ---------- lesson 4 quiz ---------- */
+const QZ=[
+ {t:'mc',q:'What is the very first step?',o:['Open the jar','Wash your hands','Lay out the bread','Scoop the peanut butter'],a:1,fb:'Handwashing comes first, before you touch any food.'},
+ {t:'mc',q:'Which tool is the best choice for spreading?',o:['Steak knife','Fork','Butter knife','Spoon'],a:2,fb:'A rounded butter knife spreads evenly without tearing the bread.'},
+ {t:'tf',q:'True or false: peanut butter should be spread only in the center of the slice.',a:false,fb:'False. Spread from the center out to all four edges.'},
+ {t:'ms',q:'Select every safe food-handling practice.',o:['Wash hands for at least 20 seconds','Wipe the counter first','Ask about peanut allergies before serving others','Lick the knife, then dip it back in the jar'],a:[0,1,2],fb:'Licking the knife and re-dipping carries saliva into a shared jar.'},
+ {t:'ord',q:'Put these steps in order (top = first).',items:['Open the jar','Lay out two slices','Spread it evenly','Wash your hands','Add the top slice'],a:['Wash your hands','Lay out two slices','Open the jar','Spread it evenly','Add the top slice'],fb:'Wash → lay out → open → spread → top slice.'},
+ {t:'num',q:'How many slices of bread does one standard sandwich use?',a:2,fb:'Two: a base and a top.'},
+ {t:'txt',q:'Fill in the blank: a ______ allergy can cause severe reactions, so ask before serving others.',a:['peanut','peanuts'],fb:'Peanut allergy is the one this course names.'}];
+function makeQuiz(id,form,QS){
+ let ord={};const resetOrd=()=>{ord={};QS.forEach((q,i)=>{if(q.t==='ord')ord[i]=q.items.slice()})};resetOrd();
+ const nm=i=>id+'q'+i;
+ function collect(){return QS.map((q,i)=>q.t==='ms'?[...form.querySelectorAll(`[name=${nm(i)}]:checked`)].map(x=>+x.value):(form.querySelector(`[name=${nm(i)}]:checked`)||form.querySelector(`[name=${nm(i)}]:not([type=radio])`)||{}).value)}
+ function restore(v){QS.forEach((q,i)=>{if(q.t==='ms')form.querySelectorAll(`[name=${nm(i)}]`).forEach(x=>x.checked=v[i].includes(+x.value));else if(q.t==='mc'||q.t==='tf'){const x=form.querySelector(`[name=${nm(i)}][value="${v[i]}"]`);if(x)x.checked=true}else if(q.t!=='ord'&&v[i]!=null)form.querySelector(`[name=${nm(i)}]`).value=v[i]})}
+ function render(){
+  form.innerHTML=QS.map((q,i)=>{let b='';
+   if(q.t==='mc')b=q.o.map((o,j)=>`<label class="opt"><input type="radio" name="${nm(i)}" value="${j}">${esc(o)}</label>`).join('');
+   if(q.t==='tf')b=['True','False'].map(o=>`<label class="opt"><input type="radio" name="${nm(i)}" value="${o==='True'}">${o}</label>`).join('');
+   if(q.t==='ms')b=q.o.map((o,j)=>`<label class="opt"><input type="checkbox" name="${nm(i)}" value="${j}">${esc(o)}</label>`).join('');
+   if(q.t==='ord')b=`<div class="ord"><ol>${ord[i].map((o,j)=>`<li><span>${esc(o)}</span><button type="button" data-q="${i}" data-m="-1" data-j="${j}" aria-label="Move ${esc(o)} up">↑</button><button type="button" data-q="${i}" data-m="1" data-j="${j}" aria-label="Move ${esc(o)} down">↓</button></li>`).join('')}</ol></div>`;
+   if(q.t==='num')b=`<input type="number" name="${nm(i)}" aria-label="Answer">`;
+   if(q.t==='txt')b=`<input type="text" name="${nm(i)}" aria-label="Answer" autocomplete="off">`;
+   return `<div class="q"><h3>${i+1}. ${esc(q.q)}</h3>${b}<div class="fb" id="${id}fb${i}"></div></div>`}).join('');
+  form.querySelectorAll('.ord button').forEach(bt=>bt.addEventListener('click',()=>{const a=ord[bt.dataset.q],j=+bt.dataset.j,k=j+ +bt.dataset.m;if(k<0||k>=a.length)return;[a[j],a[k]]=[a[k],a[j]];const v=collect();render();restore(v)}));
+ }
+ function grade(){const v=collect();let pts=0;
+  QS.forEach((q,i)=>{let ok=false;
+   if(q.t==='mc')ok=+v[i]===q.a&&v[i]!=null;if(q.t==='tf')ok=v[i]===String(q.a);if(q.t==='ms')ok=v[i].length===q.a.length&&q.a.every(x=>v[i].includes(x));
+   if(q.t==='ord')ok=ord[i].every((x,j)=>x===q.a[j]);if(q.t==='num')ok=v[i]!==''&&+v[i]===q.a;if(q.t==='txt')ok=q.a.includes(String(v[i]||'').trim().toLowerCase());
+   if(ok)pts++;const f=$('#'+id+'fb'+i);f.className='fb show '+(ok?'ok':'no');f.textContent=(ok?'Correct. ':'Not quite. ')+q.fb});
+  return {pts,p:Math.round(pts/QS.length*100)}}
+ render();return {render:()=>{resetOrd();render()},grade}}
+const quiz=makeQuiz('kc',$('#quiz'),QZ);
+$('#qsub').addEventListener('click',e=>{e.preventDefault();const {pts,p}=quiz.grade();S.quiz=Math.max(S.quiz||0,p);save();$('#qres').innerHTML=`<b>${pts} of ${QZ.length} correct (${p}%).</b> Best: ${S.quiz}%`});
+$('#qreset').addEventListener('click',()=>{quiz.render();$('#qres').textContent=''});
+
+/* ---------- final exam ---------- */
+const EX=[
+ {t:'mc',q:'You have laid out the bread and opened the jar, then realize you never washed your hands. What should you do?',o:['Keep going; you have not touched the peanut butter yet','Stop, wash your hands for at least 20 seconds, then continue','Wipe your hands on a paper towel','Start over with a new jar'],a:1,fb:'You already touched the bread. Stop, wash properly, then continue.'},
+ {t:'mc',q:'Which step comes immediately after "Open the jar"?',o:['Lay out two slices','Scoop peanut butter','Add the top slice','Gather supplies'],a:1,fb:'Open the jar → scoop → spread.'},
+ {t:'ms',q:'Select every item the course lists as an ingredient or tool.',o:['Bread','Peanut butter','Plate','Butter knife','Toaster','Fork'],a:[0,1,2,3],fb:'Bread, peanut butter, plate, and butter knife (plus an optional paper towel).'},
+ {t:'mc',q:'Why does the course recommend a butter knife instead of a steak knife?',o:['It holds more peanut butter','Its rounded blade spreads without tearing the bread and is safer','It is easier to wash','Steak knives react with peanut butter'],a:1,fb:'The rounded blade spreads evenly and is safer.'},
+ {t:'mc',q:'You are making a sandwich for a friend you just met. What should you do before you start?',o:['Nothing; peanut butter is safe for everyone','Ask whether they have a peanut allergy','Use crunchy peanut butter to be safe','Make it and let them decide'],a:1,fb:'Peanut allergy can be severe. Ask first.'},
+ {t:'tf',q:'True or false: re-dipping a licked knife is fine if you wipe it on the bread first.',a:false,fb:'False. The knife still carries saliva into the shared jar. Use a clean knife.'},
+ {t:'ord',q:'Put all eight steps in order (top = first).',items:['Spread it evenly','Open the jar','Cut and clean up','Wash your hands','Add the top slice','Lay out two slices','Scoop peanut butter','Gather supplies'],a:STEPS.map(s=>s[0]),fb:'Wash → gather → lay out → open → scoop → spread → top slice → cut and clean up.'},
+ {t:'mc',q:'How should the peanut butter be spread?',o:['In a single blob in the center','From the center out to all four edges','Only along the crust','On both slices, thickly'],a:1,fb:'Center out to all four edges, in an even layer.'},
+ {t:'mc',q:'How much peanut butter does the course suggest scooping to start?',o:['About one tablespoon','Half the jar','About one teaspoon','As much as fits on the knife'],a:0,fb:'About a tablespoon to start; add more if needed.'},
+ {t:'mc',q:'Your crunchy peanut butter keeps tearing your thin bread. What is the best change?',o:['Press harder','Switch to creamy peanut butter or a sturdier bread','Skip the spreading step','Freeze the peanut butter'],a:1,fb:'Creamy spreads more easily; crunchy can tear thin slices.'},
+ {t:'mc',q:'Why gather all supplies before you start spreading?',o:['It looks more organized','So you never have to set a sticky knife down while looking for something','The bread stays fresher','It is required by law'],a:1,fb:'Everything within reach means no sticky knife on the counter.'},
+ {t:'txt',q:'Fill in the blank: twist the jar lid ______ to open it.',a:['counterclockwise','counter-clockwise','counter clockwise','anticlockwise','anti-clockwise'],fb:'Counterclockwise.'},
+ {t:'mc',q:'Which instruction is the most precise?',o:['Put some peanut butter on the bread.','Make it look good.','Spread one tablespoon of peanut butter from the center to all four edges of one slice.','Do the peanut butter part.'],a:2,fb:'It names the amount, the item, and the direction.'},
+ {t:'ms',q:'Select every phrase a reader could NOT check or act on.',o:['"Make sure it is good."','"Spread to all four edges."','"Do it right."','"Place the top slice with edges aligned."'],a:[0,2],fb:'"Good" and "right" are judgments, not checkable actions.'},
+ {t:'mc',q:'A student writes, "Put the bread on it." Which rubric criterion does this hurt most?',o:['Safety','Precision','Clarity','Sequence'],a:1,fb:'It never says which bread or what "it" is, so it fails Precision.'},
+ {t:'mc',q:'A set of instructions never mentions handwashing or allergies. Which rubric criterion loses points?',o:['Sequence','Precision','Safety','Clarity'],a:2,fb:'Handwashing, clean tools, and allergy checks fall under Safety.'},
+ {t:'num',q:'How many steps are in the course process?',a:8,fb:'Eight steps.'},
+ {t:'mc',q:'In the game, why does hitting "Spread evenly" before "Scoop PB" cost a life?',o:['The ant is armored','You cannot spread what you have not scooped yet; the order matters','It is a random penalty','Spreading is optional'],a:1,fb:'Each step depends on the one before it.'},
+ {t:'mc',q:'What is the last step of the process?',o:['Add the top slice','Eat the sandwich','Cut and clean up: close the jar and wash the knife','Wash your hands'],a:2,fb:'Cut if you like, close the jar, and wash the knife.'},
+ {t:'mc',q:'Where should you set the jar lid after opening it?',o:['Top-side down','Inside the jar','On the bread','Upside down, inside facing the counter'],a:0,fb:'Top-side down, so the inside of the lid stays off the counter.'}];
+const EXA=EX.filter((_,i)=>![8,11,15,16,18,19].includes(i));
+const exam=makeQuiz('ex',$('#exam'),EXA);
+
+/* Part B: AI allowed, scored on evidence, reasoning, judgment */
+const RE={why:/\b(because|since|so that|which means|therefore|this shows|as a result)\b/i,other:/\b(however|but|on the other hand|although|even so|someone might|the other side|counter)\b/i};
+const AUD=[['Scrub your hands with soap for 5 seconds.',1,/(20|twenty)/i,'name the correct time'],['Gather bread, peanut butter, a plate, and a butter knife.',0],['Spread peanut butter on the bread, then open the jar.',1,/(open|order|before|first|can.?t|cannot)/i,'explain the order problem'],['Spread from the center out to all four edges.',0],['If you lick the knife, wipe it on the bread before dipping it back in the jar.',1,/(saliva|clean|shared|germ|new knife|wash|another knife)/i,'explain the shared-jar problem'],['Place the second slice on top with the edges aligned.',0],['Peanut allergies are rare, so there is no need to ask guests.',1,/(ask|severe|serious|life|reaction)/i,'explain why you still ask']];
+S.pb=S.pb||{};const pbv=k=>S.pb[k]||'';
+function renderB(){const ws=S.ws||{},hasLab=ws.amt||ws.mins;
+ $('#partB').innerHTML=`
+ <div class="task"><h3>B1. Audit an AI answer</h3><p>A student asked an AI chatbot how to make a peanut butter sandwich. Mark each line as correct or an error. For every error, write the correction and why it matters.</p><p class="sample">The AI response was written for this exam.</p>
+  <div class="aud">${AUD.map((a,i)=>`<div class="ln"><p>${i+1}. ${esc(a[0])}</p><div class="rb"><label><input type="radio" name="au${i}" value="0" ${pbv('au'+i)==='0'?'checked':''}>Correct</label><label><input type="radio" name="au${i}" value="1" ${pbv('au'+i)==='1'?'checked':''}>Error</label></div><input type="text" name="ax${i}" placeholder="If this is an error: the correction, and why" value="${esc(pbv('ax'+i))}" aria-label="Correction for line ${i+1}"></div>`).join('')}</div><div id="fbB1"></div></div>
+ <div class="task"><h3>B2. Use your own evidence</h3><p>Use the numbers from <b>your</b> lab work paper. Compare them with the course guidance (about one tablespoon to start), explain what your result shows, and say what you would change and why. At least 40 words.</p>
+  <div class="ev">${hasLab?`Your lab work paper: ${esc(ws.bread||'bread not recorded')}, ${esc(ws.pbtype||'type not recorded')}, ${esc(ws.amt||'?')} tablespoon(s), ${esc(ws.mins||'?')} minute(s). What went differently: “${esc(ws.issue||'not recorded')}”`:'Your lab work paper has no amount or time recorded. <a href="#lesson-5">Complete it first</a>; this task needs your own data.'}</div>
+  <textarea name="b2" rows="5" style="margin-top:10px">${esc(pbv('b2'))}</textarea><div id="fbB2"></div></div>
+ <div class="task"><h3>B3. Adapt the process</h3><p>A guest has a peanut allergy. Which steps of the 8-step process change, and how? Name the step numbers, explain why each change matters, and name one thing you still could not be sure of. At least 50 words.</p>
+  <textarea name="b3" rows="5">${esc(pbv('b3'))}</textarea><div id="fbB3"></div></div>
+ <div class="task"><h3>B4. Argue both sides</h3><p>A classmate claims: “The order of step 3 (lay out two slices) and step 4 (open the jar) doesn't matter.” Agree or disagree, give your reason, then give the strongest argument for the other side and explain why it does or doesn't change your mind. At least 50 words.</p>
+  <textarea name="b4" rows="5">${esc(pbv('b4'))}</textarea><div id="fbB4"></div></div>
+ <div class="task"><h3>B5. Your AI process log</h3><p>Did you use AI on Part B?</p><div class="rb row"><label class="opt"><input type="radio" name="ai" value="yes" ${pbv('ai')==='yes'?'checked':''}>Yes</label><label class="opt"><input type="radio" name="ai" value="no" ${pbv('ai')==='no'?'checked':''}>No</label></div>
+  <label style="display:block;margin-top:10px;font-weight:600">If yes: paste the prompt you used.<textarea name="b5p" rows="2">${esc(pbv('b5p'))}</textarea></label>
+  <label style="display:block;margin-top:10px;font-weight:600">If yes: what did you reject or change in the AI's answer, and why? If no: how did you check your answers?<textarea name="b5r" rows="3">${esc(pbv('b5r'))}</textarea></label><div id="fbB5"></div></div>`;}
+const PB=$('#partB');PB.addEventListener('input',e=>{const t=e.target;if(t.name){S.pb[t.name]=t.value;save()}});PB.addEventListener('change',e=>{const t=e.target;if(t.name){S.pb[t.name]=t.value;save()}});
+function crits(id,list){const got=list.filter(c=>c[1]).length;$(id).innerHTML='<div class="crit">'+list.map(c=>`<div class="${c[1]?'y':''}">${esc(c[0])}</div>`).join('')+'</div>';return got/list.length*4}
+function gradeB(){const v=k=>String(pbv(k)).trim(),ws=S.ws||{},sc=[];
+ let mk=0,ex=0,exn=0;AUD.forEach((a,i)=>{if(pbv('au'+i)===String(a[1]))mk++;if(a[1]){exn++;const t=v('ax'+i);if(pbv('au'+i)==='1'&&words(t)>=5&&a[2].test(t))ex++}});
+ const b1=[[`Marked ${mk} of ${AUD.length} lines correctly`,mk===AUD.length],[`Explained ${ex} of ${exn} errors with a correction and reason`,ex===exn]];
+ sc.push(Math.round(((mk/AUD.length)*2.4+(ex/exn)*1.6)*10)/10);crits('#fbB1',b1);
+ const t2=v('b2'),nums=[ws.amt,ws.mins].filter(x=>x!==undefined&&x!=='').map(String);
+ sc.push(crits('#fbB2',[['Uses a number from your own lab work paper',nums.some(n=>new RegExp('\\b'+n.replace('.','\\.')+'\\b').test(t2))],['Compares it with the course guidance (tablespoon)',/(tablespoon|tbsp)/i.test(t2)],['Explains why (because, so, which means…)',RE.why.test(t2)],['States a specific change for next time',/\b(next time|instead|i would|i will|change|switch)\b/i.test(t2)&&words(t2)>=40]]));
+ const t3=v('b3'),stepNums=new Set((t3.match(/step\s*([1-8])/gi)||[]).map(x=>x.replace(/\D/g,'')));
+ sc.push(crits('#fbB3',[[`Names at least 2 step numbers (found ${stepNums.size})`,stepNums.size>=2],['Addresses separate or cleaned tools and surfaces',/(separate|clean|wash|new knife|dedicated|cross)/i.test(t3)],['Explains why each change matters',RE.why.test(t3)],['Names a limit or something you could not be sure of',/(label|ask|not sure|unsure|can.?t be sure|could not|cannot know|doctor|still|risk)/i.test(t3)&&words(t3)>=50]]));
+ const t4=v('b4');
+ sc.push(crits('#fbB4',[['Takes a clear position (agree or disagree)',/\b(agree|disagree)\b/i.test(t4)],['Gives a reason',RE.why.test(t4)],['States the strongest argument for the other side',RE.other.test(t4)],['Grounds the argument in the process (bread, jar, knife, order)',/(bread|jar|knife|sticky|order|plate|lid)/i.test(t4)&&words(t4)>=50]]));
+ const used=pbv('ai'),p=v('b5p'),r=v('b5r');
+ sc.push(crits('#fbB5',used==='yes'?[['Answered whether you used AI',true],['Pasted the prompt you used',words(p)>=5],['Says what you rejected or changed',words(r)>=12],['Explains why you changed it',RE.why.test(r)]]:[['Answered whether you used AI',used==='no'],['Describes how you checked your answers',words(r)>=15],['Names a lesson or course source you checked against',/(lesson|course|step|rubric|work paper|lab)/i.test(r)],['Explains why that check was enough',RE.why.test(r)]]));
+ return {sc,p:Math.round(sc.reduce((a,b)=>a+b,0)/20*100)}}
+$('#exCopy').addEventListener('click',async()=>{const v=k=>pbv(k)||'(blank)';const t=['FINAL EXAM PART B — for instructor review','B1 audit:',...AUD.map((a,i)=>`  ${i+1}. ${pbv('au'+i)==='1'?'ERROR':pbv('au'+i)==='0'?'correct':'(unmarked)'} — ${pbv('ax'+i)}`),'B2 own evidence:\n'+v('b2'),'B3 adapt:\n'+v('b3'),'B4 both sides:\n'+v('b4'),`B5 AI used: ${v('ai')}\nPrompt: ${v('b5p')}\nRejected/checked: ${v('b5r')}`,S.examB?`Automatic estimate (best): Part B ${S.examB}%`:''].join('\n\n');
+ try{await navigator.clipboard.writeText(t);$('#exRes').textContent='Part B copied. Paste it into your LMS dropbox.'}catch(e){$('#exRes').textContent='Copy was blocked by the browser.'}});
+function examGate(){const need=['lesson-1','lesson-2','lesson-3','lesson-4','lesson-5','lesson-6','lesson-7','lesson-8'].filter(id=>!S.done[id]);
+ const used=S.examTries||0;
+ if(need.length){$('#exLock').hidden=false;$('#exBox').hidden=true;$('#exLock').innerHTML='<h3>Locked</h3><p>Finish every lesson first. Still to complete: '+need.map(id=>esc(lessons.find(l=>l.id===id).dataset.title)).join(', ')+'.</p>';return}
+ renderB();$('#exLock').hidden=used<2;$('#exLock').innerHTML=used>=2?`<h3>No attempts left</h3><p>Your best score of ${S.exam}% is recorded.</p>`:'';$('#exBox').hidden=false;
+ $('#exSub').disabled=used>=2;$('#exRes').textContent=used?`Attempts used: ${used} of 2. Best: ${S.exam}%`:'Attempts used: 0 of 2.'}
+$('#exSub').addEventListener('click',e=>{e.preventDefault();if((S.examTries||0)>=2)return;const A=exam.grade(),B=gradeB(),p=Math.round(A.p/2+B.p/2);
+ S.examTries=(S.examTries||0)+1;if(p>=(S.exam||0)){S.exam=p;S.examB=B.p}save();
+ $('#exSub').disabled=true;$('#exRes').innerHTML=`<b>Exam score: ${p}%</b> — Part A ${A.pts} of ${EXA.length} (${A.p}%), Part B ${B.sc.reduce((a,b)=>a+b,0).toFixed(1)} of 20 (${B.p}%). Attempts used: ${S.examTries} of 2. Best: ${S.exam}%.<p class="sample">Part B is an automatic estimate based on what your answers contain, not how good they are. Your instructor may review and adjust it. The checklist under each task shows what was found.</p>`+(S.examTries<2?'<button class="btn ghost" type="button" id="exAgain">Start attempt 2</button>':'');
+ const ag=$('#exAgain');if(ag)ag.addEventListener('click',()=>{exam.render();examGate();window.scrollTo(0,0)})});
+
+/* ---------- live sessions (attendance) ---------- */
+function sha256(ascii){function r(v,a){return(v>>>a)|(v<<(32-a))}var mp=Math.pow,maxWord=mp(2,32),result='',words=[],abl=ascii.length*8,hash=[],k=[],pc=0,isC={},i,j;for(var c=2;pc<64;c++){if(!isC[c]){for(i=0;i<313;i+=c)isC[i]=c;hash[pc]=(mp(c,.5)*maxWord)|0;k[pc++]=(mp(c,1/3)*maxWord)|0}}ascii+='\x80';while(ascii.length%64-56)ascii+='\x00';for(i=0;i<ascii.length;i++){j=ascii.charCodeAt(i);if(j>>8)return'';words[i>>2]|=j<<((3-i)%4)*8}words[words.length]=((abl/maxWord)|0);words[words.length]=abl;for(j=0;j<words.length;){var w=words.slice(j,j+=16),oldHash=hash;hash=hash.slice(0,8);for(i=0;i<64;i++){var w15=w[i-15],w2=w[i-2],a=hash[0],e=hash[4],t1=hash[7]+(r(e,6)^r(e,11)^r(e,25))+((e&hash[5])^((~e)&hash[6]))+k[i]+(w[i]=(i<16)?w[i]:(w[i-16]+(r(w15,7)^r(w15,18)^(w15>>>3))+w[i-7]+(r(w2,17)^r(w2,19)^(w2>>>10)))|0),t2=(r(a,2)^r(a,13)^r(a,22))+((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));hash=[(t1+t2)|0].concat(hash);hash[4]=(hash[4]+t1)|0}for(i=0;i<8;i++)hash[i]=(hash[i]+oldHash[i])|0}for(i=0;i<8;i++){for(j=3;j+1;j--){var b=(hash[i]>>(j*8))&255;result+=((b<16)?0:'')+b.toString(16)}}return result}
+const CODEMAP={"e331701479905101cee5d170":[1,1],"e14112c720e9b20a92aa8e9a":[1,2],"86817566fcb9608cc8e90ff4":[2,1],"fcea2ecec394a33bf19707ad":[2,2]};
+const st0=(()=>{const [y,m,d]=CONFIG.start.split('-').map(Number);return new Date(y,m-1,d)})();
+const fmt=d=>d.toLocaleDateString(undefined,{month:'short',day:'numeric'});
+function weekNow(){const t=new Date();t.setHours(0,0,0,0);return Math.floor(Math.round((t-st0)/864e5)/7)+1}
+function attStatus(){S.att=S.att||{};const cnt=Array(CONFIG.weeks+1).fill(0);for(const k in S.att){const w=+k.split('-')[0];if(w>=1&&w<=CONFIG.weeks)cnt[w]++}
+ const wn=weekNow(),elapsed=Math.max(0,Math.min(wn-1,CONFIG.weeks)),missed=[];for(let w=1;w<=elapsed;w++)if(cnt[w]<2)missed.push(w);
+ const total=Object.keys(S.att).length;return {cnt,wn,missed,ended:wn>CONFIG.weeks,started:wn>=1,cur:wn>=1&&wn<=CONFIG.weeks?cnt[wn]:null,total}}
+function renderAtt(){const a=attStatus(),rows=[];
+ for(let w=1;w<=CONFIG.weeks;w++){const s=new Date(st0);s.setDate(s.getDate()+(w-1)*7);const e=new Date(s);e.setDate(e.getDate()+6);
+  const cell=n=>S.att[w+'-'+n]?`<span class="pill y">Verified ${fmt(new Date(S.att[w+'-'+n]))}</span>`:`<span class="pill ${w<a.wn?'n':'p'}">${w<a.wn?'Missing':'Not yet'}</span>`;
+  const stt=a.cnt[w]>=2?'<span class="pill y">Complete</span>':w<a.wn?'<span class="pill n">Requirement missed</span>':w===a.wn?'<span class="pill p">This week</span>':'<span class="pill p">Upcoming</span>';
+  rows.push(`<tr><td>Week ${w}</td><td>${fmt(s)} – ${fmt(e)}</td><td>${cell(1)}</td><td>${cell(2)}</td><td>${stt}</td></tr>`)}
+ $('#attTb').innerHTML=rows.join('');
+ $('#attInfo').textContent=`This course runs ${CONFIG.weeks} weeks, starting ${st0.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'})}. ${a.total} of ${CONFIG.weeks*2} sessions verified.`;
+ const b=$('#ban');let m='',cls='';
+ if(a.missed.length){cls='red';m=`<b>Live-session requirement missed in week ${a.missed.join(', ')}.</b> You cannot pass the course until 2 sessions are verified for every week. If you attended, <a href="#live">enter the code</a> your instructor gave you; otherwise contact your instructor.`}
+ else if(!a.started){cls='amber';m=`The course begins ${st0.toLocaleDateString(undefined,{month:'long',day:'numeric'})}. You will need to attend 2 live sessions each week.`}
+ else if(a.cur!=null&&a.cur<2){cls='amber';m=`<b>This week (week ${a.wn}): ${a.cur} of 2 live sessions verified.</b> Both are required to pass. <a href="#live">Enter a session code</a>.`}
+ b.className='ban'+(m?' show '+cls:'');b.innerHTML=m}
+$('#codeBtn').addEventListener('click',()=>{const raw=$('#code').value.toUpperCase().replace(/[^A-Z0-9]/g,''),msg=$('#codeMsg');
+ if(raw.length!==8){msg.textContent='Codes have 8 letters and numbers, like ABCD-1234.';return}
+ const hit=CODEMAP[sha256('pbs101|'+raw).slice(0,24)];
+ if(!hit||hit[0]>CONFIG.weeks){msg.textContent='That code is not valid. Check it with your instructor.';return}
+ const key=hit[0]+'-'+hit[1];if(S.att[key]){msg.textContent=`That code was already used for week ${hit[0]}, session ${hit[1]}.`;return}
+ if(hit[0]>weekNow()){msg.textContent=`That code is for week ${hit[0]}, which has not started yet.`;return}
+ S.att[key]=new Date().toISOString();save();$('#code').value='';msg.textContent=`Verified: week ${hit[0]}, session ${hit[1]}.`;renderAtt()});
+$('#code').addEventListener('keydown',e=>{if(e.key==='Enter')$('#codeBtn').click()});
+$$('.cfgPass').forEach(x=>x.textContent=CONFIG.passTotal);
+
+/* ---------- lesson 5 work paper ---------- */
+const wsf=$('#ws'),words=t=>(String(t).match(/[A-Za-z0-9']+/g)||[]).length;
+for(const [k,v] of Object.entries(S.ws||{}))if(wsf.elements[k])wsf.elements[k].value=v;
+const wsUpd=()=>{$('#wsWc').textContent=words(wsf.elements.refl.value)+' words'};wsUpd();
+wsf.addEventListener('input',()=>{S.ws=Object.fromEntries(new FormData(wsf));save();wsUpd()});
+wsf.addEventListener('submit',e=>{e.preventDefault();const d=Object.fromEntries(new FormData(wsf));
+ const req=['date','bread','pbtype','amt','mins','safety','steps','issue','refl'];const filled=req.filter(k=>String(d[k]||'').trim()).length;
+ const rw=words(d.refl),stepLines=String(d.steps).split('\n').filter(x=>x.trim()).length;
+ let sc=filled/req.length*60+(rw>=40?25:rw/40*25)+(stepLines>=5?15:stepLines/5*15);sc=Math.round(sc);S.wsScore=sc;save();
+ const miss=[];if(filled<req.length)miss.push((req.length-filled)+' field(s) empty');if(rw<40)miss.push('reflection is '+rw+' of 40 words');if(stepLines<5)miss.push('list at least 5 steps (you have '+stepLines+')');
+ $('#wsRes').innerHTML=`<b>${sc}%</b> ${miss.length?'— to improve: '+esc(miss.join('; ')):'— complete.'}`});
+$('#wsCopy').addEventListener('click',async()=>{const d=Object.fromEntries(new FormData(wsf));const t=`LAB WORK PAPER — Peanut Butter Sandwich 101\nDate: ${d.date}\nBread: ${d.bread}\nPeanut butter: ${d.pbtype}\nAmount: ${d.amt} tbsp\nTime: ${d.mins} min\nSafety: ${d.safety}\n\nSteps:\n${d.steps}\n\nWhat went differently:\n${d.issue}\n\nReflection:\n${d.refl}`;try{await navigator.clipboard.writeText(t);$('#wsRes').textContent='Copied. Paste it into your LMS dropbox or a document.'}catch(e){$('#wsRes').textContent='Copy was blocked by the browser; select the text and copy it manually.'}});
+
+/* ---------- lesson 6 critique ---------- */
+const CR=[['No handwashing or safety step',1],['"The peanut butter" never says how much',1],['"Put the bread on it" is ambiguous — which bread, on what?',1],['Licking the knife and re-dipping is unsafe',1],['"Make sure it is good" is not an action anyone can check',1],['The sample uses too many numbered steps',0],['It names the plate as a tool',0],['No mention of opening the jar or which tool to use',1]];
+$('#crit').innerHTML=CR.map((c,i)=>`<label class="opt"><input type="checkbox" value="${i}">${esc(c[0])}</label>`).join('');
+$('#critSub').addEventListener('click',()=>{const ch=$$('#crit input').map(x=>x.checked);let hit=0,fp=0,real=CR.filter(c=>c[1]).length;
+ CR.forEach((c,i)=>{if(ch[i]&&c[1])hit++;if(ch[i]&&!c[1])fp++});
+ const fix=$('#critFix').value,fixOk=words(fix)>=8&&/(tablespoon|tbsp|edge|slice|knife|wash|clean|top|plate)/i.test(fix);
+ let sc=Math.max(0,Math.round(((hit-fp)/real)*80))+(fixOk?20:0);S.crit=sc;save();
+ $('#critRes').innerHTML=`<b>${sc}%</b> — found ${hit} of ${real} real problems${fp?`, ${fp} incorrect pick(s) (the sample has no numbered steps and never mentions a plate)`:''}. ${fixOk?'Your rewrite is specific.':'Rewrite: use at least 8 words and name an amount, position, or tool.'}`});
+
+/* ---------- lesson 7 essay ---------- */
+const es=$('#essay');es.value=S.essay||'';
+const esWc=()=>{$('#esWc').textContent=words(es.value)+' words'};esWc();
+es.addEventListener('input',()=>{S.essay=es.value;save();esWc()});
+function rubric(t){const w=words(t),sents=t.split(/[.!?\n]+/).filter(x=>x.trim()),avg=sents.length?w/sents.length:0;
+ const seq=(t.match(/\b(first|second|third|then|next|after|afterward|finally|last|step\s*\d+)\b|^\s*\d+[.)]/gim)||[]).length;
+ const items=['bread','peanut butter','knife','plate','jar','lid'].filter(x=>t.toLowerCase().includes(x)).length;
+ const prec=(t.match(/\b(tablespoon|tbsp|teaspoon|edge|edges|corner|evenly|center|counterclockwise|clockwise|left|right|on top|half|diagonal|inch)\b/gi)||[]).length;
+ const sf=[/wash/i,/(clean|wipe|sanitiz)/i,/allerg/i].filter(r=>r.test(t)).length;
+ const r={Sequence:seq>=6?4:seq>=4?3:seq>=2?2:1,Precision:Math.min(4,Math.max(1,Math.round((items/6)*2+Math.min(prec,4)/2))),Safety:sf+1,Clarity:(w>=150&&w<=400?2:w>=100?1:0)+(avg&&avg<=20?2:avg<=28?1:0)};
+ r.Clarity=Math.max(1,r.Clarity);const tips=[];
+ if(r.Sequence<4)tips.push('Number your steps or add transitions (first, next, then, finally).');
+ if(r.Precision<4)tips.push(`Name all items (you mention ${items} of 6: bread, peanut butter, knife, plate, jar, lid) and add amounts or directions.`);
+ if(r.Safety<4)tips.push('Cover all three safety habits: washing hands, clean surface/tools, and an allergy check.');
+ if(r.Clarity<4)tips.push(`Keep within 150–400 words (you have ${w}) and sentences near 20 words (yours average ${avg.toFixed(0)}).`);
+ return {r,tips,w}}
+$('#esSub').addEventListener('click',()=>{const t=es.value.trim();if(words(t)<20){$('#esOut').innerHTML='<p>Write at least a few sentences first.</p>';return}
+ const {r,tips}=rubric(t),tot=Object.values(r).reduce((a,b)=>a+b,0),p=Math.round(tot/16*100);S.essayScore=p;save();
+ $('#esOut').innerHTML=`<div class="rub">${Object.entries(r).map(([k,v])=>`<div><b>${k}</b><span class="v">${v}</span>/4</div>`).join('')}</div><p><b>Automatic rubric estimate: ${tot}/16 (${p}%).</b> This checks for patterns, not meaning, so a human or Claude review can differ.</p>${tips.length?'<ul>'+tips.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':'<p>All four criteria met.</p>'}`});
+let sample=null;
+(async()=>{try{sample=await window.claude?.use?.('sample')}catch(e){}if(sample)$('#esAI').hidden=false})();
+$('#esAI').addEventListener('click',async()=>{const t=es.value.trim(),box=$('#aiOut');if(words(t)<20){box.hidden=false;box.textContent='Write at least a few sentences first.';return}
+ box.hidden=false;box.textContent='Claude is reading your instructions…';$('#esAI').disabled=true;
+ const prompt=`You are a patient writing coach for a beginner course called "Peanut Butter Sandwich 101". Critique the student's instructions below. Do NOT rewrite the essay for them. Score each criterion 1-4:
+Sequence: steps in a workable order with clear numbering or transitions.
+Precision: names every item (bread, peanut butter, knife, plate, jar, lid) and gives amounts, positions, directions.
+Safety: handwashing, clean surface/tools, allergy check.
+Clarity: 150-400 words, short direct sentences a beginner can act on.
+Return ONLY JSON: {"scores":{"Sequence":n,"Precision":n,"Safety":n,"Clarity":n},"strengths":["..."],"gaps":["specific gap quoting the student's words"],"question":"one coaching question that helps the student find the next fix themselves"}
+STUDENT INSTRUCTIONS:
+"""${t.slice(0,4000)}"""`;
+ try{let v;try{v=await sample.json(prompt,{modelTier:'default'})}catch(e){if(e&&e.code)throw e;const r=await sample(prompt);v=JSON.parse(r.text.slice(r.text.indexOf('{'),r.text.lastIndexOf('}')+1))}
+  const sc=v.scores||{},tot=['Sequence','Precision','Safety','Clarity'].reduce((a,k)=>a+(+sc[k]||0),0);
+  box.innerHTML=`<h3>Claude's critique</h3><div class="rub">${['Sequence','Precision','Safety','Clarity'].map(k=>`<div><b>${k}</b><span class="v">${esc(sc[k]??'–')}</span>/4</div>`).join('')}</div><p><b>${tot}/16.</b> Feedback only; your recorded grade is the rubric estimate unless your instructor changes it.</p><h3>Strengths</h3><ul>${(v.strengths||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3>Gaps</h3><ul>${(v.gaps||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3>Question to think about</h3><p>${esc(v.question||'')}</p>`}
+ catch(e){box.textContent=e&&e.code==='not_granted'?'Claude feedback is not available in this view. The rubric score above still counts.':e&&e.code==='rate_limited'?'Too many requests right now. Try again in a minute.':'Claude feedback could not be loaded. The rubric score above still counts.'}
+ $('#esAI').disabled=false});
+
+/* ---------- lesson 8 game ---------- */
+const cv=$('#cv'),cx=cv.getContext('2d'),W=720,H=480;
+const game={visible:false,paused:true,over:true,auto:false,keys:{},msg:'Press Start (or Space) to play'};
+let P,B,E,C,ants,bunk,wave,lives,score,next,dir,speed,dropT,flash,hint,usedAuto;
+function newGame(){wave=1;lives=3;score=0;usedAuto=game.auto;startWave();game.over=false;game.paused=false;game.msg=''}
+function startWave(){const order=[...STEPS.keys()].sort(()=>Math.random()-.5);
+ ants=order.map((o,i)=>({o,x:60+(i%4)*170+(i>=4?85:0),y:70+Math.floor(i/4)*80,alive:true}));
+ P={x:W/2};B=null;E=[];next=0;dir=1;speed=22+wave*14;dropT=0;hint=0;
+ bunk=[150,360,570].map(x=>({x,hp:8}));}
+function lose(m){lives--;flash={t:1.2,m};if(lives<=0){game.over=true;game.msg='Game over — press Start to try again';record()}}
+function record(){if(usedAuto)return;const wv=game.won?3:wave-1;S.game.waves=Math.max(S.game.waves||0,wv);S.game.best=Math.max(S.game.best||0,score);save()}
+function update(dt){if(game.paused||game.over)return;
+ if(game.auto){const t=ants.find(a=>a.alive&&a.o===next);if(t){const d=t.x-P.x;game.keys.L=d<-6;game.keys.R=d>6;game.keys.F=Math.abs(d)<10}}
+ if(game.keys.L)P.x-=320*dt;if(game.keys.R)P.x+=320*dt;P.x=Math.max(30,Math.min(W-30,P.x));
+ if(game.keys.F&&!B)B={x:P.x,y:H-70};
+ if(B){B.y-=520*dt;if(B.y<0)B=null;else for(const a of ants)if(a.alive&&Math.abs(B.x-a.x)<30&&Math.abs(B.y-a.y)<20){B=null;
+   if(a.o===next){a.alive=false;next++;score+=100*wave;if(next===8){if(wave===3){game.won=true;game.over=true;game.msg='You saved the sandwich! All 3 waves cleared.';score+=lives*200;record()}else{wave++;startWave();flash={t:1.5,m:'Wave '+wave+'!'};record()}}}
+   else lose('Out of order! Next is step '+(next+1));break}}
+ let edge=false;for(const a of ants)if(a.alive){a.x+=dir*speed*dt;if(a.x>W-50||a.x<50)edge=true}
+ if(edge){dir*=-1;ants.forEach(a=>{a.y+=18;a.x+=dir*4})}
+ if(ants.some(a=>a.alive&&a.y>H-150)){lives=0;game.over=true;game.msg='The ants reached the sandwich — press Start';record()}
+ dropT-=dt;if(dropT<=0){const al=ants.filter(a=>a.alive);if(al.length){const a=al[Math.random()*al.length|0];E.push({x:a.x,y:a.y+16})}dropT=Math.max(.45,1.5-wave*.3)}
+ E=E.filter(c=>{c.y+=190*dt;for(const b of bunk)if(b.hp>0&&Math.abs(c.x-b.x)<44&&c.y>H-140&&c.y<H-112){b.hp--;return false}
+  if(Math.abs(c.x-P.x)<24&&c.y>H-62&&c.y<H-30){lose('Hit by a crumb!');return false}return c.y<H});
+ if(flash){flash.t-=dt;if(flash.t<=0)flash=null}}
+function ant(x,y,lbl,hl){cx.save();cx.translate(x,y);cx.strokeStyle='#1a0e08';cx.lineWidth=2;
+ for(const s of[-1,1])for(const k of[-8,0,8]){cx.beginPath();cx.moveTo(k,2);cx.lineTo(k+s*4,14*s>0?14:-10);cx.stroke()}
+ cx.fillStyle=hl?'#ff4d6d':'#5b2b16';for(const [ox,r] of[[-14,8],[0,6],[13,9]]){cx.beginPath();cx.ellipse(ox,0,r,r*.8,0,0,7);cx.fill()}
+ cx.fillStyle='rgba(255,255,255,.35)';cx.beginPath();cx.ellipse(-16,-3,3,2,0,0,7);cx.fill();
+ cx.beginPath();cx.moveTo(-20,-4);cx.lineTo(-28,-14);cx.moveTo(-18,-6);cx.lineTo(-22,-17);cx.stroke();
+ cx.fillStyle='#fdf0d5';cx.font='bold 13px Figtree,sans-serif';cx.textAlign='center';cx.fillText(lbl,0,30);cx.restore()}
+function draw(){const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0e1a2b');g.addColorStop(1,'#1d2b40');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+ cx.fillStyle='rgba(255,255,255,.5)';for(let i=0;i<40;i++)cx.fillRect((i*137)%W,(i*71)%260,2,2);
+ for(let i=0;i<W;i+=24){cx.fillStyle=(i/24)%2?'#b3263f':'#f3e6d3';cx.fillRect(i,H-26,24,13);cx.fillStyle=(i/24)%2?'#f3e6d3':'#b3263f';cx.fillRect(i,H-13,24,13)}
+ if(ants)ants.forEach(a=>a.alive&&ant(a.x,a.y,STEPS[a.o][2],hint>0&&a.o===next));
+ if(bunk)bunk.forEach(b=>{if(b.hp<=0)return;cx.globalAlpha=.35+b.hp/8*.65;cx.fillStyle='#c98a3f';cx.beginPath();cx.roundRect(b.x-44,H-140,88,28,[14,14,4,4]);cx.fill();cx.fillStyle='#f2d39c';cx.fillRect(b.x-38,H-132,76,16);cx.globalAlpha=1});
+ if(P){cx.save();cx.translate(P.x,H-48);cx.fillStyle='#3d2a1a';cx.fillRect(-6,4,12,22);cx.fillStyle='#c9d1d8';cx.beginPath();cx.moveTo(-7,4);cx.lineTo(-7,-22);cx.quadraticCurveTo(0,-34,7,-22);cx.lineTo(7,4);cx.fill();cx.fillStyle='#c8862f';cx.fillRect(-7,-14,14,6);cx.restore()}
+ if(B){cx.fillStyle='#e0a24a';cx.beginPath();cx.ellipse(B.x,B.y,5,9,0,0,7);cx.fill()}
+ cx.fillStyle='#f3e6d3';E&&E.forEach(c=>cx.fillRect(c.x-3,c.y-3,6,6));
+ cx.font='12px "Press Start 2P",monospace';cx.textAlign='left';cx.fillStyle='#f4c46b';
+ if(ants){cx.fillText('SCORE '+score,14,24);cx.fillText('WAVE '+wave+'/3',260,24);cx.fillText('LIVES '+Math.max(0,lives),480,24);cx.fillStyle='#fdf0d5';cx.fillText('FIND STEP '+Math.min(next+1,8)+' OF 8'+(hint>0?': '+STEPS[Math.min(next,7)][2].toUpperCase():''),14,46)}
+ if(game.auto){cx.fillStyle='#ff9aab';cx.fillText('AUTOPILOT DEMO',520,46)}
+ const m=flash?flash.m:(game.over||game.paused?(game.over?game.msg:'Paused — press Start or P'):'');
+ if(m){cx.fillStyle='rgba(0,0,0,.6)';cx.fillRect(0,H/2-34,W,60);cx.fillStyle='#fdf0d5';cx.textAlign='center';cx.font='14px "Press Start 2P",monospace';cx.fillText(m.length>44?m.slice(0,44):m,W/2,H/2+2)}}
+let last=performance.now();function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(hint>0)hint-=dt;update(dt);if(game.visible)draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+function startPause(){if(game.over){game.won=false;newGame()}else game.paused=!game.paused;$('#bS').textContent=game.paused?'Start':'Pause'}
+function useHint(){if(!game.over&&!game.paused&&hint<=0){hint=3;score=Math.max(0,score-50)}}
+addEventListener('keydown',e=>{if(!game.visible||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const k=e.key;
+ if(k==='ArrowLeft'||k==='a')game.keys.L=true;else if(k==='ArrowRight'||k==='d')game.keys.R=true;else if(k===' '){if(game.over||game.paused)startPause();else game.keys.F=true}else if(k==='p')startPause();else if(k==='h')useHint();else return;e.preventDefault()});
+addEventListener('keyup',e=>{const k=e.key;if(k==='ArrowLeft'||k==='a')game.keys.L=false;if(k==='ArrowRight'||k==='d')game.keys.R=false;if(k===' ')game.keys.F=false});
+const hold=(id,key)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();game.keys[key]=true});for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>game.keys[key]=false)};
+hold('#bL','L');hold('#bR','R');hold('#bF','F');
+$('#bS').addEventListener('click',startPause);$('#bH').addEventListener('click',useHint);
+$('#bA').addEventListener('click',()=>{game.auto=!game.auto;if(game.auto)usedAuto=true;else game.keys={};$('#bA').textContent='Autopilot: '+(game.auto?'on':'off');$('#bA').setAttribute('aria-pressed',game.auto)});
+draw();
+
+/* ---------- gradebook ---------- */
+const ROWS=()=>[['Knowledge check',S.quiz,15],['Lab work paper',S.wsScore,10],['Critique a sample',S.crit,10],['Instruction essay',S.essayScore,20],['Crust Defense game',S.game.waves||S.game.best?Math.round((S.game.waves||0)/3*100):null,10],['Comprehensive final exam',S.examTries?S.exam:null,35]];
+function verdict(tot,r){const a=attStatus();
+ if(a.missed.length)return ['red',`Cannot pass: the live-session requirement was missed in week ${a.missed.join(', ')}. Enter any codes you received, or contact your instructor.`];
+ if(r.some(x=>x[1]==null))return ['',`In progress. Finish the activities marked "Not started".`];
+ if(!a.ended&&a.total<CONFIG.weeks*2)return ['',`In progress. Graded work is done; ${CONFIG.weeks*2-a.total} live session(s) remain through week ${CONFIG.weeks}.`];
+ if(tot<CONFIG.passTotal)return ['red',`Not passed: course total is below ${CONFIG.passTotal}%.`];
+ return ['ok','Passed. All graded work is complete and every week has 2 verified live sessions.']}
+function renderGB(){let tot=0;const r=ROWS(),a=attStatus();$('#gb').innerHTML=r.map(([n,s,w])=>{const pts=s==null?0:s*w/100;tot+=pts;return `<tr><td>${n}</td><td class="n">${s==null?'Not started':s+'%'}</td><td class="n">${w}%</td><td class="n">${pts.toFixed(1)}</td></tr>`}).join('')+
+  `<tr><td>Live class sessions (required)</td><td class="n">${a.total} of ${CONFIG.weeks*2}</td><td class="n">Pass/fail</td><td class="n">—</td></tr>`;
+ $('#gtot').textContent=Math.round(tot)+'%';const [c,m]=verdict(tot,r);const g=$('#gStatus');g.className='note'+(c==='red'?' warn':'');g.innerHTML='<b>Status:</b> '+esc(m);$('#gbMsg').textContent='';mark('gradebook')}
+$('#gbCopy').addEventListener('click',async()=>{const a=attStatus(),tot=$('#gtot').textContent;const t='Peanut Butter Sandwich 101 — score summary\n'+ROWS().map(([n,s,w])=>`${n}: ${s==null?'not started':s+'%'} (weight ${w}%)`).join('\n')+`\nLive sessions verified: ${a.total} of ${CONFIG.weeks*2}`+'\nTotal: '+tot+'\nStatus: '+verdict(parseInt(tot),ROWS())[1];try{await navigator.clipboard.writeText(t);$('#gbMsg').textContent='Summary copied.'}catch(e){$('#gbMsg').textContent='Copy was blocked by the browser.'}});
+let resetArm=false;$('#gbReset').addEventListener('click',()=>{if(!resetArm){resetArm=true;$('#gbReset').textContent='Select again to erase all progress';return}try{localStorage.removeItem(KEY)}catch(e){}location.hash='welcome';location.reload()});
+
+prog();show();
+}
+</script>
+</body>
+</html>
